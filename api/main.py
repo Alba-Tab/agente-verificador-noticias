@@ -1,6 +1,9 @@
 """API REST del detector de noticias falsas (spec 40, contrato C8).
 
 Levantar: uvicorn api.main:app --reload --port 8000   (documentación en /docs)
+
+Proyecto final: POST /agente expone el agente de verificación (agente/agente.py), que usa
+/predict de esta misma API como herramienta.
 """
 
 import json
@@ -11,8 +14,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.esquemas import (EntradaLote, EntradaPrediccion, ErrorAPI, Estado, Prediccion,
-                          PrediccionLote, validar_lote, validar_texto)
+from agente.agente import responder
+from api.esquemas import (EntradaAgente, EntradaLote, EntradaPrediccion, ErrorAPI, Estado,
+                          Prediccion, PrediccionLote, RespuestaAgente, validar_lote, validar_texto)
 from src.config import ETIQUETAS, RUTA_METRICAS, RUTA_MODELO
 from src.models.predecir import cargar_modelo, predecir
 from src.nlp.explicar import explicar_preprocesamiento
@@ -56,8 +60,9 @@ async def manejar_error_api(request: Request, exc: ErrorAPI):
 @app.exception_handler(RequestValidationError)
 async def manejar_formato_invalido(request: Request, exc: RequestValidationError):
     # Reemplaza el error por defecto de FastAPI para usar el formato único de C8.
-    campo = ("'textos' (lista de strings)" if request.url.path.endswith("/lote")
-             else "'texto' (string)")
+    ruta = request.url.path
+    campo = ("'textos' (lista de strings)" if ruta.endswith("/lote")
+             else "'mensaje' (string)" if ruta.endswith("/agente") else "'texto' (string)")
     return error("FORMATO_INVALIDO", f"El cuerpo debe ser un JSON con el campo {campo}.", 422)
 
 
@@ -114,3 +119,14 @@ def metrics(request: Request):
         raise ErrorAPI("MODELO_NO_DISPONIBLE",
                        "No hay métricas: falta entrenar. Ejecuta: python -m src.models.train", 503)
     return request.app.state.metricas
+
+
+@app.post("/agente", response_model=RespuestaAgente, summary="Asistente de verificación (agente)",
+          responses={422: {"description": "Mensaje vacío, demasiado largo o JSON inválido"}})
+def agente(entrada: EntradaAgente):
+    """El LLM elige la ruta (verificar, pregunta general, incompleta o fuera de alcance); si es
+    una noticia, la clasifica con /predict y redacta una recomendación citando la guía.
+
+    Si /predict o el LLM fallan, responde 200 con un mensaje claro y el error en la traza.
+    """
+    return responder(entrada.mensaje)
