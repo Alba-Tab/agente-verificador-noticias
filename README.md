@@ -43,12 +43,12 @@ Límites por solicitud (en `params.yaml` → `agente`): 3 llamadas al LLM, 1 lla
 ### Cómo ejecutarlo
 
 1. Instala y entrena como en las secciones siguientes (pasos 1 a 3).
-2. El LLM se usa a través de [OpenRouter](https://openrouter.ai) con el modelo `anthropic/claude-haiku-5.5` (se cambia en `params.yaml` → `agente.modelo`). Exporta tu clave en la terminal donde corre la API; nunca la subas al repo:
+2. El LLM se usa a través de [OpenRouter](https://openrouter.ai) con el modelo `anthropic/claude-haiku-5.5` (se cambia en `params.yaml` → `agente.modelo`). Copia `.env.example` como `.env` y pega tu clave en `OPENROUTER_API_KEY`. `src/config.py` carga ese archivo al iniciar; `.env` está en `.gitignore` y nunca se sube. Si la variable ya existe en el sistema (por ejemplo, en un despliegue), esa tiene prioridad.
    ```bash
-   export OPENROUTER_API_KEY=tu-clave
+   cp .env.example .env
    ```
 3. Levanta la API (paso 4) y el frontend (paso 5), y abre la pestaña **Agente**. Los botones 1 a 4 cargan las pruebas del informe.
-4. Prueba 5 (falla del servicio de predicción): levanta la API apuntando la herramienta a un puerto donde no hay nada.
+4. Prueba 5 (falla del servicio de predicción): levanta la API apuntando la herramienta a un puerto donde no hay nada (o descomenta `URL_PREDICCION` en `.env`).
    ```bash
    URL_PREDICCION=http://localhost:8999 uvicorn api.main:app --port 8000
    ```
