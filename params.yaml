@@ -47,3 +47,15 @@ api:
   max_chars: 20000         # el 99,5 % de las noticias mide menos de 13.600 caracteres; solo 2 de 1.542 pasan de 20.000
   min_palabras: 20         # con menos palabras no hay base para decidir
   max_textos_lote: 100
+
+agente:                    # proyecto final individual (Brayan): agente de verificación
+  modelo: anthropic/claude-haiku-5.5   # LLM en OpenRouter: barato y con salidas estructuradas
+  url_llm: https://openrouter.ai/api/v1/chat/completions
+  timeout_llm_segundos: 60
+  url_prediccion: http://localhost:8000   # servicio del primer parcial; la variable URL_PREDICCION lo reemplaza
+  timeout_segundos: 5      # espera máxima a /predict
+  max_llamadas_llm: 3      # router + consulta + redacción
+  max_llamadas_herramienta: 1
+  umbral_dudoso: 0.65      # si la clase ganadora tiene menos probabilidad, el resultado no es concluyente
+  secciones_guia: 2        # cuántas secciones de la guía se citan como máximo
+  similitud_minima: 0.05   # por debajo, la sección no se considera relevante
