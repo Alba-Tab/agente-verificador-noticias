@@ -34,3 +34,10 @@ export const predecirLote = (textos) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ textos }),
   });
+
+export const preguntarAgente = (mensaje) =>
+  pedir("/agente", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mensaje }),
+  });

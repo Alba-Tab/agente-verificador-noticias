@@ -143,3 +143,11 @@ input[type="file"] { font: inherit; color: var(--texto); }
 .barra.apilada div.falsa { background: var(--falsa); }
 .barra.apilada div.verdadera { background: var(--verdadera); }
 .tabla.lote td.texto-corto { text-align: left; white-space: normal; min-width: 260px; }
+
+/* Pestaña Agente */
+.ayuda { margin: 0 0 12px; color: var(--texto-suave); font-size: 14px; }
+.pregunta { margin: 0 0 8px; color: var(--texto-suave); white-space: pre-wrap; word-break: break-word; }
+.etiqueta.ruta { background: var(--chip); color: var(--acento); }
+.respuesta { margin: 10px 0; white-space: pre-wrap; line-height: 1.5; }
+.traza summary { cursor: pointer; color: var(--texto-suave); font-size: 14px; }
+.traza .paso:first-of-type { border-top: 1px solid var(--borde); margin-top: 8px; }
