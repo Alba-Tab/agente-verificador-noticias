@@ -8,6 +8,55 @@ Proyecto Integrador · Primer Parcial · *Tópicos y Programación Avanzada*.
 Datos → Pipeline NLP → TF-IDF → Regresión Logística / Naive Bayes → API (FastAPI) → Frontend (React)
 ```
 
+## Proyecto final individual: asistente de verificación (agente)
+
+Autor: **Brayan Albaro Garcia Taboada** (@Alba-Tab). Este repositorio parte de la entrega grupal del primer parcial y le agrega un agente de IA.
+
+**Versión base:** el commit `6a5c9f1` (etiqueta `base-parcial1`), último de la entrega grupal en [jairovargasfigueroa/detector-noticias-falsas](https://github.com/jairovargasfigueroa/detector-noticias-falsas). Todo lo posterior es del proyecto final: `git log base-parcial1..HEAD`.
+
+### Caso de uso
+
+| | |
+|---|---|
+| **Usuario** | Una persona que recibe una noticia por redes o WhatsApp y no sabe si creerla. |
+| **Tarea** | Estimar si la noticia es falsa con el clasificador del primer parcial y recomendar qué revisar antes de compartirla. También responde preguntas generales sobre cómo verificar noticias. |
+| **Entrada** | Texto libre en la pestaña **Agente**: una noticia (titular y cuerpo, mínimo 20 palabras) o una pregunta. Máximo 20.000 caracteres. |
+| **Resultado verificable** | (1) La clase y la probabilidad reales de `/predict`, iguales a las de la pestaña Analizar. (2) Una recomendación que cita secciones de [`agente/guia/guia_verificacion.md`](agente/guia/guia_verificacion.md) por su título. (3) La traza y `logs/agente.jsonl` con la ruta, la herramienta, la consulta, las secciones y los errores. |
+| **Fuera de alcance** | Comprobar hechos en internet, otros idiomas, imágenes o audio, y cualquier tema que no sea verificar noticias. |
+
+### Patrones
+
+- **Router y especialistas:** el LLM lee el mensaje y elige una ruta: `verificar_noticia`, `pregunta_general`, `incompleta` o `fuera_de_alcance`. El código envía cada ruta a su especialista.
+- **Prompt chaining:** pasos fijos en los que la salida de uno alimenta al siguiente: el LLM arma una consulta, el recuperador (TF-IDF) busca las secciones de la guía y el LLM redacta la recomendación citándolas.
+
+```
+mensaje → validar → Router (LLM 1) ─┬─ incompleta ──────→ pide la noticia completa
+                                    ├─ fuera_de_alcance → rechazo amable
+                                    ├─ pregunta_general ──────────────┐
+                                    └─ verificar_noticia → /predict ──┤ (si falla: mensaje claro)
+                                                                      ▼
+                          consulta (LLM 2) → guía (TF-IDF) → redacción citando (LLM 3)
+```
+
+Límites por solicitud (en `params.yaml` → `agente`): 3 llamadas al LLM, 1 llamada a `/predict` con 5 s de espera.
+
+### Cómo ejecutarlo
+
+1. Instala y entrena como en las secciones siguientes (pasos 1 a 3).
+2. El LLM se usa a través de [OpenRouter](https://openrouter.ai) con el modelo `anthropic/claude-haiku-5.5` (se cambia en `params.yaml` → `agente.modelo`). Exporta tu clave en la terminal donde corre la API; nunca la subas al repo:
+   ```bash
+   export OPENROUTER_API_KEY=tu-clave
+   ```
+3. Levanta la API (paso 4) y el frontend (paso 5), y abre la pestaña **Agente**. Los botones 1 a 4 cargan las pruebas del informe.
+4. Prueba 5 (falla del servicio de predicción): levanta la API apuntando la herramienta a un puerto donde no hay nada.
+   ```bash
+   URL_PREDICCION=http://localhost:8999 uvicorn api.main:app --port 8000
+   ```
+5. Tests del agente (el LLM va simulado; no usan red ni clave):
+   ```bash
+   pytest -q tests/test_agente.py
+   ```
+
 ## Cómo está organizado este proyecto
 
 El desarrollo está **guiado por especificaciones**: todo lo que hay que construir, quién lo hace y cuándo está terminado está en [`specs/`](specs/).
