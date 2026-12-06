@@ -97,7 +97,7 @@ def pedir_al_modelo(instrucciones: str, mensaje: str, formato=None):
     clave = os.getenv("OPENROUTER_API_KEY")
     if not clave:
         raise FalloAgente("LLM_SIN_CREDENCIALES",
-                          "El asistente no está configurado: falta OPENROUTER_API_KEY.")
+                          "El asistente no está configurado: falta OPENROUTER_API_KEY en el archivo .env.")
     pedido = {"model": MODELO_AGENTE,
               "messages": [{"role": "system", "content": instrucciones},
                            {"role": "user", "content": mensaje}],
