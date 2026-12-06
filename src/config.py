@@ -7,6 +7,23 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parent.parent
 
+
+def cargar_env(ruta: Path) -> None:
+    """Pasa las líneas CLAVE=valor de un archivo .env a las variables de entorno.
+
+    No pisa una variable que ya exista: en un despliegue manda la variable real del servidor.
+    """
+    if not ruta.exists():
+        return
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith("#") and "=" in linea:
+            clave, valor = linea.split("=", 1)
+            os.environ.setdefault(clave.strip(), valor.strip().strip("\"'"))
+
+
+cargar_env(RAIZ / ".env")  # secretos locales (OPENROUTER_API_KEY); .env no se sube al repo
+
 with open(RAIZ / "params.yaml", encoding="utf-8") as f:
     PARAMS = yaml.safe_load(f)
 
