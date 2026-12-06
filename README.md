@@ -12,7 +12,7 @@ Datos → Pipeline NLP → TF-IDF → Regresión Logística / Naive Bayes → AP
 
 Autor: **Brayan Albaro Garcia Taboada** (@Alba-Tab). Este repositorio parte de la entrega grupal del primer parcial y le agrega un agente de IA.
 
-**Versión base:** el commit `6a5c9f1` (etiqueta `base-parcial1`), último de la entrega grupal en [jairovargasfigueroa/detector-noticias-falsas](https://github.com/jairovargasfigueroa/detector-noticias-falsas). Todo lo posterior es del proyecto final: `git log base-parcial1..HEAD`.
+**Versiones:** la etiqueta `base-parcial1` (commit `6a5c9f1`) es la entrega grupal del primer parcial, tomada de [jairovargasfigueroa/detector-noticias-falsas](https://github.com/jairovargasfigueroa/detector-noticias-falsas). La etiqueta `proyecto-final` es esta entrega. Todo lo agregado está en `git diff base-parcial1 proyecto-final` y su historia en `git log base-parcial1..proyecto-final`.
 
 ### Caso de uso
 
@@ -57,32 +57,20 @@ Límites por solicitud (en `params.yaml` → `agente`): 3 llamadas al LLM, 1 lla
    pytest -q tests/test_agente.py
    ```
 
-## Cómo está organizado este proyecto
+## Especificaciones del primer parcial
 
-El desarrollo está **guiado por especificaciones**: todo lo que hay que construir, quién lo hace y cuándo está terminado está en [`specs/`](specs/).
+El primer parcial se desarrolló **guiado por especificaciones**. En [`specs/`](specs/) quedan las que describen el sistema y que el código cita (por ejemplo, "contrato C8" o "spec 20"). Las del trabajo en grupo (flujo de Git, plan de trabajo por integrante, entrega), las reglas del equipo y la presentación siguen disponibles en la versión base: `git show base-parcial1:<ruta>`.
 
 | Spec | Contenido |
 |---|---|
 | [00-vision](specs/00-vision.md) | Problema, solución, alcance y equipo |
 | [01-arquitectura](specs/01-arquitectura.md) | Capas, stack, carpetas y responsables |
 | [02-contratos](specs/02-contratos.md) | Interfaces compartidas (funciones, artefactos, API) |
-| [03-flujo-git](specs/03-flujo-git.md) | Ramas, commits y pull requests |
-| [04-plan-de-trabajo](specs/04-plan-de-trabajo.md) | **Qué hace cada integrante y en qué orden** (Brayan: Predicción · Jairo: Análisis y métricas) |
 | [10-datos-eda](specs/10-datos-eda.md) | Dataset y análisis exploratorio |
 | [20-nlp](specs/20-nlp.md) | Pipeline de preprocesamiento |
 | [30-modelos](specs/30-modelos.md) | Entrenamiento, comparación y evaluación |
 | [40-backend](specs/40-backend.md) | API REST |
 | [50-frontend](specs/50-frontend.md) | Interfaz web |
-| [60-entrega](specs/60-entrega.md) | Documentación, entrega y defensa |
-
-Si usas un asistente de IA, este lee primero [`AGENTS.md`](AGENTS.md) (o `CLAUDE.md`).
-
-### Para empezar (cada integrante)
-
-1. Acepta la invitación al repositorio.
-2. Configura tu identidad de Git y clona el repo (ver [03-flujo-git](specs/03-flujo-git.md)).
-3. Busca tu nombre en [04-plan-de-trabajo](specs/04-plan-de-trabajo.md): ahí están tus tareas en orden.
-4. Para cada tarea, crea la rama que dice su issue, haz commits pequeños y abre un PR que revise el otro integrante.
 
 ## Instalación desde cero
 
@@ -180,10 +168,11 @@ src/nlp/          normalización, tokens, stop words, lemas y TextPreprocessor
 src/models/       train.py, experimentos.py, evaluacion.py y predecir.py
 models/           modelo entrenado (.joblib) y metricas.json
 notebooks/        EDA, experimentos y análisis de errores (01_eda.ipynb)
-api/              FastAPI: /health, /predict, /predict/lote y /metrics
-frontend/         React + Vite: pestañas Analizar, Lote y Métricas
+api/              FastAPI: /health, /predict, /predict/lote, /metrics y /agente
+agente/          proyecto final: router, cadena, herramienta /predict, guía y registro
+frontend/         React + Vite: pestañas Analizar, Lote, Métricas y Agente
 tests/            pytest
-docs/             informe, API, modificaciones en vivo y diapositivas
+docs/             informe del primer parcial, API y modificaciones en vivo
 params.yaml       todos los parámetros ajustables (stop words, TF-IDF, grillas, límites de la API)
 ```
 
@@ -193,10 +182,6 @@ Cambiar un valor de `params.yaml` y reentrenar (`python -m src.models.train --ra
 
 *The Spanish Fake News Corpus* (Posadas-Durán et al., 2019; Gómez-Adorno et al., 2021), licencia CC BY 4.0. Detalle y cita en [`data/raw/README.md`](data/raw/README.md).
 
-## Presentación
-
-[`docs/presentacion.pdf`](docs/presentacion.pdf): 11 diapositivas más la portada. El guion de cada una está en [`docs/diapositivas/`](docs/diapositivas/) y el PDF se regenera desde `presentacion.html` (instrucciones en el propio archivo).
-
 ## Enunciado
 
-[`docs/enunciado-proyecto-integrador.pdf`](docs/enunciado-proyecto-integrador.pdf)
+[`docs/enunciado-proyecto-integrador.pdf`](docs/enunciado-proyecto-integrador.pdf) (primer parcial). La presentación del primer parcial está en la versión base: `git show base-parcial1:docs/presentacion.pdf > presentacion.pdf`.
