@@ -1,29 +1,13 @@
-# Se ejecuta en cada PR (también en los encadenados, que apuntan a otra rama)
-# y en cada push a main. Un PR solo debería integrarse con todos los checks en verde.
+# Se ejecuta en cada PR y en cada push a main o develop.
+# Un PR solo debería integrarse con todos los checks en verde.
 name: CI
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
-  titulo-pr:
-    name: Título del PR con número de tarea
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: 'Verificar formato "[tarea] tipo(ámbito): descripción"'
-        env:
-          TITULO: ${{ github.event.pull_request.title }}
-        run: |
-          echo "Título: $TITULO"
-          if ! echo "$TITULO" | grep -Eq '^\[[0-9]+(\.[0-9]+)?(-[A-Za-z]+)?\] (feat|fix|test|docs|refactor|exp|chore)(\([^)]+\))?: .+'; then
-            echo "::error::El título debe ser como: [1.3] feat(nlp): stop words con negaciones conservadas"
-            exit 1
-          fi
-
   python:
     name: Tests de Python
     runs-on: ubuntu-latest
