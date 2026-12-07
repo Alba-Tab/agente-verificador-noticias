@@ -52,6 +52,9 @@ agente:                    # proyecto final individual (Brayan): agente de verif
   modelo: anthropic/claude-haiku-5.5   # LLM en OpenRouter: barato y con salidas estructuradas
   url_llm: https://openrouter.ai/api/v1/chat/completions
   timeout_llm_segundos: 60
+  esfuerzo_llm: low         # razonamiento del LLM: low | medium | high (tareas cortas: basta low)
+  max_chars_noticia_llm: 2000   # caracteres de la noticia que recibe la cadena (el titular y el inicio bastan)
+  max_chars_registro: 300  # caracteres del mensaje que se guardan en logs/agente.jsonl
   url_prediccion: http://localhost:8000   # servicio del primer parcial; la variable URL_PREDICCION lo reemplaza
   timeout_segundos: 5      # espera máxima a /predict
   max_llamadas_llm: 3      # router + consulta + redacción
