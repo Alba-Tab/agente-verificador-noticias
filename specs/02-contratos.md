@@ -165,7 +165,7 @@ def predecir(modelo: Pipeline, textos: list[str]) -> list[dict]: ...
 
 ---
 
-## C8 · API REST: `/health`, `/predict` y `/predict/lote` de Brayan; `/metrics` de Jairo
+## C8 · API REST: `/health`, `/predict` y `/predict/lote` de Brayan; `/metrics` de Jairo; `/agente` (proyecto final, Brayan)
 
 Base: `http://localhost:8000`. JSON en UTF-8.
 
@@ -199,6 +199,12 @@ El frontend lee el archivo subido (`.txt` con una noticia por línea, o `.csv` c
 
 ### `GET /metrics`
 Response `200`: el contenido de `models/metricas.json` (C6) tal cual.
+
+### `POST /agente` (proyecto final)
+Request: `{"mensaje": "…"}`.
+Response `200`: `{"respuesta": "…", "ruta": "verificar_noticia | pregunta_general | incompleta | fuera_de_alcance", "traza": {"entrada": "…", "ruta": "…", "motivo": "…", "herramientas": [], "errores": [], "llamadas_llm": 0, "duracion_s": 0.0}}`
+
+Si el LLM o `/predict` fallan, igual responde `200`: el mensaje va en `respuesta` y el código en `traza.errores`. Detalle en `docs/api.md`.
 
 ### Errores (todos los endpoints)
 Formato único:

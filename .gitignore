@@ -28,3 +28,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Registro del agente (se genera al usarlo)
+logs/

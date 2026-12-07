@@ -94,3 +94,14 @@ class Estado(BaseModel):
     modelo_cargado: bool
     modelo: str | None = Field(json_schema_extra={"example": "regresion_logistica"})
     version: str = Field(json_schema_extra={"example": "1.0.0"})
+
+
+class EntradaAgente(BaseModel):
+    mensaje: str = Field(description="Una noticia completa o una pregunta sobre cómo verificarla.",
+                         json_schema_extra={"example": EJEMPLO})
+
+
+class RespuestaAgente(BaseModel):
+    respuesta: str
+    ruta: str | None = Field(json_schema_extra={"example": "verificar_noticia"})
+    traza: dict = Field(description="Ruta, herramientas, consulta, secciones citadas y errores.")

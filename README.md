@@ -8,32 +8,69 @@ Proyecto Integrador · Primer Parcial · *Tópicos y Programación Avanzada*.
 Datos → Pipeline NLP → TF-IDF → Regresión Logística / Naive Bayes → API (FastAPI) → Frontend (React)
 ```
 
-## Cómo está organizado este proyecto
+## Proyecto final individual: asistente de verificación (agente)
 
-El desarrollo está **guiado por especificaciones**: todo lo que hay que construir, quién lo hace y cuándo está terminado está en [`specs/`](specs/).
+Autor: **Brayan Albaro Garcia Taboada** (@Alba-Tab). Este repositorio parte de la entrega grupal del primer parcial y le agrega un agente de IA.
+
+**Versiones:** la etiqueta `base-parcial1` (commit `6a5c9f1`) es la entrega grupal del primer parcial, tomada de [jairovargasfigueroa/detector-noticias-falsas](https://github.com/jairovargasfigueroa/detector-noticias-falsas). La etiqueta `proyecto-final` es esta entrega. Todo lo agregado está en `git diff base-parcial1 proyecto-final` y su historia en `git log base-parcial1..proyecto-final`.
+
+### Caso de uso
+
+| | |
+|---|---|
+| **Usuario** | Una persona que recibe una noticia por redes o WhatsApp y no sabe si creerla. |
+| **Tarea** | Estimar si la noticia es falsa con el clasificador del primer parcial y recomendar qué revisar antes de compartirla. También responde preguntas generales sobre cómo verificar noticias. |
+| **Entrada** | Texto libre en la pestaña **Agente**: una noticia (titular y cuerpo, mínimo 20 palabras) o una pregunta. Máximo 20.000 caracteres. |
+| **Resultado verificable** | (1) La clase y la probabilidad reales de `/predict`, iguales a las de la pestaña Analizar. (2) Una recomendación que cita secciones de [`agente/guia/guia_verificacion.md`](agente/guia/guia_verificacion.md) por su título. (3) La traza y `logs/agente.jsonl` con la ruta, la herramienta, la consulta, las secciones y los errores. |
+| **Fuera de alcance** | Comprobar hechos en internet, otros idiomas, imágenes o audio, y cualquier tema que no sea verificar noticias. |
+
+### Patrones
+
+- **Router y especialistas:** el LLM lee el mensaje y elige una ruta: `verificar_noticia`, `pregunta_general`, `incompleta` o `fuera_de_alcance`. El código envía cada ruta a su especialista.
+- **Prompt chaining:** pasos fijos en los que la salida de uno alimenta al siguiente: el LLM arma una consulta, el recuperador (TF-IDF) busca las secciones de la guía y el LLM redacta la recomendación citándolas.
+
+```
+mensaje → validar → Router (LLM 1) ─┬─ incompleta ──────→ pide la noticia completa
+                                    ├─ fuera_de_alcance → rechazo amable
+                                    ├─ pregunta_general ──────────────┐
+                                    └─ verificar_noticia → /predict ──┤ (si falla: mensaje claro)
+                                                                      ▼
+                          consulta (LLM 2) → guía (TF-IDF) → redacción citando (LLM 3)
+```
+
+Límites por solicitud (en `params.yaml` → `agente`): 3 llamadas al LLM, 1 llamada a `/predict` con 5 s de espera.
+
+### Cómo ejecutarlo
+
+1. Instala y entrena como en las secciones siguientes (pasos 1 a 3).
+2. El LLM se usa a través de [OpenRouter](https://openrouter.ai) con el modelo `anthropic/claude-haiku-5.5` (se cambia en `params.yaml` → `agente.modelo`). Copia `.env.example` como `.env` y pega tu clave en `OPENROUTER_API_KEY`. `src/config.py` carga ese archivo al iniciar; `.env` está en `.gitignore` y nunca se sube. Si la variable ya existe en el sistema (por ejemplo, en un despliegue), esa tiene prioridad.
+   ```bash
+   cp .env.example .env
+   ```
+3. Levanta la API (paso 4) y el frontend (paso 5), y abre la pestaña **Agente**. Los botones 1 a 4 cargan las pruebas del informe.
+4. Prueba 5 (falla del servicio de predicción): levanta la API apuntando la herramienta a un puerto donde no hay nada (o descomenta `URL_PREDICCION` en `.env`).
+   ```bash
+   URL_PREDICCION=http://localhost:8999 uvicorn api.main:app --port 8000
+   ```
+5. Tests del agente (el LLM va simulado; no usan red ni clave):
+   ```bash
+   pytest -q tests/test_agente.py
+   ```
+
+## Especificaciones del primer parcial
+
+El primer parcial se desarrolló **guiado por especificaciones**. En [`specs/`](specs/) quedan las que describen el sistema y que el código cita (por ejemplo, "contrato C8" o "spec 20"). Las del trabajo en grupo (flujo de Git, plan de trabajo por integrante, entrega), las reglas del equipo y la presentación siguen disponibles en la versión base: `git show base-parcial1:<ruta>`.
 
 | Spec | Contenido |
 |---|---|
 | [00-vision](specs/00-vision.md) | Problema, solución, alcance y equipo |
 | [01-arquitectura](specs/01-arquitectura.md) | Capas, stack, carpetas y responsables |
 | [02-contratos](specs/02-contratos.md) | Interfaces compartidas (funciones, artefactos, API) |
-| [03-flujo-git](specs/03-flujo-git.md) | Ramas, commits y pull requests |
-| [04-plan-de-trabajo](specs/04-plan-de-trabajo.md) | **Qué hace cada integrante y en qué orden** (Brayan: Predicción · Jairo: Análisis y métricas) |
 | [10-datos-eda](specs/10-datos-eda.md) | Dataset y análisis exploratorio |
 | [20-nlp](specs/20-nlp.md) | Pipeline de preprocesamiento |
 | [30-modelos](specs/30-modelos.md) | Entrenamiento, comparación y evaluación |
 | [40-backend](specs/40-backend.md) | API REST |
 | [50-frontend](specs/50-frontend.md) | Interfaz web |
-| [60-entrega](specs/60-entrega.md) | Documentación, entrega y defensa |
-
-Si usas un asistente de IA, este lee primero [`AGENTS.md`](AGENTS.md) (o `CLAUDE.md`).
-
-### Para empezar (cada integrante)
-
-1. Acepta la invitación al repositorio.
-2. Configura tu identidad de Git y clona el repo (ver [03-flujo-git](specs/03-flujo-git.md)).
-3. Busca tu nombre en [04-plan-de-trabajo](specs/04-plan-de-trabajo.md): ahí están tus tareas en orden.
-4. Para cada tarea, crea la rama que dice su issue, haz commits pequeños y abre un PR que revise el otro integrante.
 
 ## Instalación desde cero
 
@@ -131,10 +168,11 @@ src/nlp/          normalización, tokens, stop words, lemas y TextPreprocessor
 src/models/       train.py, experimentos.py, evaluacion.py y predecir.py
 models/           modelo entrenado (.joblib) y metricas.json
 notebooks/        EDA, experimentos y análisis de errores (01_eda.ipynb)
-api/              FastAPI: /health, /predict, /predict/lote y /metrics
-frontend/         React + Vite: pestañas Analizar, Lote y Métricas
+api/              FastAPI: /health, /predict, /predict/lote, /metrics y /agente
+agente/          proyecto final: router, cadena, herramienta /predict, guía y registro
+frontend/         React + Vite: pestañas Analizar, Lote, Métricas y Agente
 tests/            pytest
-docs/             informe, API, modificaciones en vivo y diapositivas
+docs/             informe del primer parcial, API y modificaciones en vivo
 params.yaml       todos los parámetros ajustables (stop words, TF-IDF, grillas, límites de la API)
 ```
 
@@ -144,10 +182,6 @@ Cambiar un valor de `params.yaml` y reentrenar (`python -m src.models.train --ra
 
 *The Spanish Fake News Corpus* (Posadas-Durán et al., 2019; Gómez-Adorno et al., 2021), licencia CC BY 4.0. Detalle y cita en [`data/raw/README.md`](data/raw/README.md).
 
-## Presentación
-
-[`docs/presentacion.pdf`](docs/presentacion.pdf): 11 diapositivas más la portada. El guion de cada una está en [`docs/diapositivas/`](docs/diapositivas/) y el PDF se regenera desde `presentacion.html` (instrucciones en el propio archivo).
-
 ## Enunciado
 
-[`docs/enunciado-proyecto-integrador.pdf`](docs/enunciado-proyecto-integrador.pdf)
+[`docs/enunciado-proyecto-integrador.pdf`](docs/enunciado-proyecto-integrador.pdf) (primer parcial). La presentación del primer parcial está en la versión base: `git show base-parcial1:docs/presentacion.pdf > presentacion.pdf`.
