@@ -23,7 +23,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from agente import herramientas, recuperador, registro
 from api.esquemas import ErrorAPI
-from src.config import (LONGITUD_MAX_TEXTO, MAX_LLAMADAS_HERRAMIENTA, MAX_LLAMADAS_LLM,
+from src.config import (ESFUERZO_LLM, LONGITUD_MAX_TEXTO, MAX_CHARS_NOTICIA_LLM,
+                        MAX_CHARS_REGISTRO, MAX_LLAMADAS_HERRAMIENTA, MAX_LLAMADAS_LLM,
                         MODELO_AGENTE, TIMEOUT_LLM, UMBRAL_DUDOSO, URL_LLM)
 
 RUTAS = ("verificar_noticia", "pregunta_general", "incompleta", "fuera_de_alcance")
@@ -93,6 +94,11 @@ def pedir_al_modelo(instrucciones: str, mensaje: str, formato=None):
     responde un JSON que cumple el esquema de pydantic y se devuelve validado; si no, texto.
 
     Es lo único que reemplazan los tests: así el resto del agente se prueba sin red.
+
+    Formato tomado de la documentación de OpenRouter:
+    - pedido y respuesta: https://openrouter.ai/docs/api-reference/overview
+    - response_format con json_schema: https://openrouter.ai/docs/features/structured-outputs
+    - reasoning.effort: https://openrouter.ai/docs/use-cases/reasoning-tokens
     """
     clave = os.getenv("OPENROUTER_API_KEY")
     if not clave:
@@ -101,7 +107,7 @@ def pedir_al_modelo(instrucciones: str, mensaje: str, formato=None):
     pedido = {"model": MODELO_AGENTE,
               "messages": [{"role": "system", "content": instrucciones},
                            {"role": "user", "content": mensaje}],
-              "reasoning": {"effort": "low"}}  # tareas cortas: router, consulta, 3-6 oraciones
+              "reasoning": {"effort": ESFUERZO_LLM}}
     if formato:
         pedido["response_format"] = {"type": "json_schema", "json_schema": {
             "name": formato.__name__, "strict": True, "schema": formato.model_json_schema()}}
@@ -187,7 +193,7 @@ def resolver(texto: str, traza: dict) -> str:
     situacion = (f"El clasificador estima que la noticia es {p['clase']} con probabilidad "
                  f"{p['probabilidad']:.0%}."
                  + (" El resultado NO es concluyente." if dudoso else "")
-                 + f"\n\nNoticia:\n{texto[:2000]}")
+                 + f"\n\nNoticia:\n{texto[:MAX_CHARS_NOTICIA_LLM]}")
     return cadena(situacion, traza)
 
 
@@ -198,7 +204,7 @@ def responder(texto: str) -> dict:
     la respuesta para que el chat muestre un mensaje claro.
     """
     inicio = time.perf_counter()
-    traza = {"entrada": texto[:300], "ruta": None, "herramientas": [], "errores": [],
+    traza = {"entrada": texto[:MAX_CHARS_REGISTRO], "ruta": None, "herramientas": [], "errores": [],
              "llamadas_llm": 0}
     try:
         respuesta = resolver(validar_mensaje(texto), traza)
