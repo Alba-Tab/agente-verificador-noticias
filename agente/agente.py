@@ -94,6 +94,11 @@ def pedir_al_modelo(instrucciones: str, mensaje: str, formato=None):
     responde un JSON que cumple el esquema de pydantic y se devuelve validado; si no, texto.
 
     Es lo único que reemplazan los tests: así el resto del agente se prueba sin red.
+
+    Formato tomado de la documentación de OpenRouter:
+    - pedido y respuesta: https://openrouter.ai/docs/api-reference/overview
+    - response_format con json_schema: https://openrouter.ai/docs/features/structured-outputs
+    - reasoning.effort: https://openrouter.ai/docs/use-cases/reasoning-tokens
     """
     clave = os.getenv("OPENROUTER_API_KEY")
     if not clave:
