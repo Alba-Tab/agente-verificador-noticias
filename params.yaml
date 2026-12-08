@@ -48,7 +48,7 @@ api:
   min_palabras: 20         # con menos palabras no hay base para decidir
   max_textos_lote: 100
 
-agente:                    # proyecto final individual (Brayan): agente de verificación
+agente:                    # proyecto final individual: agente de verificación
   modelo: anthropic/claude-haiku-5.5   # LLM en OpenRouter: barato y con salidas estructuradas
   url_llm: https://openrouter.ai/api/v1/chat/completions
   timeout_llm_segundos: 60
